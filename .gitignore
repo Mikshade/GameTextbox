@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Output (Test-Videos, Frames)
+output/
+*.mov
+*.webm
+*.mp4
+!docs/**/*.mov
+!docs/**/*.webm
+
+# Frames (debug)
+*_frames/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
