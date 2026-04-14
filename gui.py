@@ -26,7 +26,7 @@ def _resource_base() -> Path:
 # damit Import in frozen + Dev funktioniert
 sys.path.insert(0, str(_resource_base()))
 
-from gametextbox import RenderConfig, TextboxRenderer  # noqa: E402
+from gametextbox import RenderConfig, TextboxRenderer, find_free_path  # noqa: E402
 from presets import list_presets, get_preset  # noqa: E402
 
 
@@ -415,6 +415,18 @@ class GameTextboxGUI(ctk.CTk):
 
     def _render_worker(self, cfg: RenderConfig):
         try:
+            # Nicht ueberschreiben: freien Namen finden (auto _2, _3, ...)
+            original_path = Path(cfg.output_path)
+            resolved_path = find_free_path(original_path)
+            if resolved_path != original_path:
+                cfg.output_path = str(resolved_path)
+                self.after(0, self._set_output_entry, str(resolved_path))
+                self.after(
+                    0,
+                    self.detail_label.configure,
+                    {"text": f"Datei existierte bereits, speichere als: {resolved_path.name}"},
+                )
+
             renderer = TextboxRenderer(cfg)
             total = renderer.total_frames()
 
@@ -444,6 +456,10 @@ class GameTextboxGUI(ctk.CTk):
     def _update_progress(self, frac, detail):
         self.progress.set(frac)
         self.status_label.configure(text=detail)
+
+    def _set_output_entry(self, path: str):
+        self.output_entry.delete(0, "end")
+        self.output_entry.insert(0, path)
 
     def _render_finished(self, success: bool, info: str):
         self.render_btn.configure(state="normal", text="Video rendern")

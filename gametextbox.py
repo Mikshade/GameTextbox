@@ -21,6 +21,26 @@ from presets import get_preset
 
 # --- Hilfsfunktionen ---
 
+def find_free_path(path) -> Path:
+    """
+    Gibt path zurueck wenn frei. Sonst path mit _2, _3, ... Suffix vor der Extension.
+
+    >>> find_free_path('out/video.mov')
+    # wenn out/video.mov existiert -> out/video_2.mov
+    # wenn out/video_2.mov auch existiert -> out/video_3.mov
+    """
+    p = Path(path)
+    if not p.exists():
+        return p
+    stem, suffix, parent = p.stem, p.suffix, p.parent
+    n = 2
+    while True:
+        candidate = parent / f"{stem}_{n}{suffix}"
+        if not candidate.exists():
+            return candidate
+        n += 1
+
+
 def _load_font(font_path: Optional[str], size: int) -> ImageFont.FreeTypeFont:
     """Laedt den Font. Fallback auf System-Font wenn nix gegeben."""
     if font_path and Path(font_path).exists():
